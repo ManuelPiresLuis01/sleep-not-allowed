@@ -1,6 +1,6 @@
 {
   "name": "sleep-not-allowed",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "description": "Keep your server awake with configurable health checks.",
   "types": "./dist/index.d.ts",
   "exports": {
