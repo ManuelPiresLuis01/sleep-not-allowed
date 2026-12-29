@@ -1,0 +1,6 @@
+commit_message=$(head -n 1 "$1")
+
+if ! printf '%s\n' "$commit_message" | grep -Eq '^(feat|fix|docs|test|refactor|perf|style|chore|build|ci|revert)(\([a-zA-Z0-9._/-]+\))?(!)?: .+'; then
+  echo "Commit message must follow Conventional Commits, for example: feat(scheduler): prevent overlapping checks" >&2
+  exit 1
+fi

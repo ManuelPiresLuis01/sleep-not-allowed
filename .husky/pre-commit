@@ -1,0 +1,10 @@
+branch=$(git branch --show-current)
+
+case "$branch" in
+  feature/*|bugfix/*|release/*|hotfix/*)
+    ;;
+  *)
+    echo "Commits must be made on a Gitflow branch (feature/*, bugfix/*, release/*, or hotfix/*)." >&2
+    exit 1
+    ;;
+esac

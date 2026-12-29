@@ -1,8 +1,13 @@
 import { createScheduler } from "./core/scheduler.js";
-import type { SleepNotAllowedOptions } from "./types/index.js";
+import type {
+  SleepNotAllowedMonitor,
+  SleepNotAllowedOptions,
+} from "./types/index.js";
 
-export function sleepNotAllowed(options: SleepNotAllowedOptions) {
+export function sleepNotAllowed(
+  options: SleepNotAllowedOptions
+): SleepNotAllowedMonitor {
   return createScheduler(options);
 }
 
-export type { SleepNotAllowedOptions };
+export type { SleepNotAllowedMonitor, SleepNotAllowedOptions };
