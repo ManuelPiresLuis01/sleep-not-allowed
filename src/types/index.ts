@@ -4,3 +4,10 @@ export interface SleepNotAllowedOptions {
   timeout?: number;
   retries?: number;
 }
+
+export interface SleepNotAllowedMonitor {
+  readonly isRunning: boolean;
+  start(): void;
+  stop(): void;
+  runNow(): Promise<void>;
+}

@@ -16,7 +16,7 @@ const server = createServer((req, res) => {
 server.listen(3000, () => {
   console.log("Test server running");
 
-  const timer = sleepNotAllowed({
+  const monitor = sleepNotAllowed({
     url: "http://localhost:3000",
     interval: 2000,
   });
@@ -30,12 +30,12 @@ server.listen(3000, () => {
       console.log("Test server responded successfully");
     })
     .then(() => {
-      clearInterval(timer);
+      monitor.stop();
       server.close();
     })
     .catch((error) => {
       console.error(error);
-      clearInterval(timer);
+      monitor.stop();
       server.close(() => {
         process.exitCode = 1;
       });

@@ -28,11 +28,13 @@ These values and policies may change. Always check your hosting provider's curre
 When `sleepNotAllowed` is called, the package:
 
 1. Sends an HTTP `GET` request immediately to the configured URL.
-2. Repeats the request at the configured interval.
+2. Waits for the check to finish before scheduling the next one, so checks do
+   not overlap.
 3. Aborts each request when its timeout is reached.
 4. Retries failed requests according to `retries`.
 
-A response is successful when `response.ok` is `true`. If all attempts fail, the error is logged and the scheduler continues with the next interval.
+A response is successful when `response.ok` is `true`. If all attempts fail,
+the error is logged and the monitor continues after the configured interval.
 
 ## Installation
 
@@ -53,23 +55,40 @@ sleepNotAllowed({
 });
 ```
 
-The first request is sent immediately, followed by one request every five minutes.
+The first request is sent immediately. Each subsequent request starts five
+minutes after the previous check has finished.
 
 ### Complete configuration
 
 ```js
 import { sleepNotAllowed } from "sleep-not-allowed";
 
-const timer = sleepNotAllowed({
+const monitor = sleepNotAllowed({
   url: "https://api.example.com/health",
   interval: 60_000,
   timeout: 5_000,
   retries: 2,
 });
 
-// Stop future scheduled requests when needed.
-clearInterval(timer);
+// Stop scheduled requests and abort an in-flight check when needed.
+monitor.stop();
+
+// Start the monitor again.
+monitor.start();
+
+// Run a check immediately. This rejects if the check fails after all retries.
+await monitor.runNow();
 ```
+
+The monitor starts automatically when `sleepNotAllowed` is called. Calling
+`start()` more than once has no effect while it is already running. `runNow()`
+does not start the schedule when the monitor is stopped; it runs a single check.
+If a check is already in progress, `runNow()` returns the promise for that check
+instead of starting another one.
+
+Configuration is validated before the monitor starts. The URL must be an
+absolute HTTP or HTTPS URL, `interval` and `timeout` must be positive timer
+delays, and `retries` must be a non-negative safe integer.
 
 ### Start it when a Node.js API starts listening
 
@@ -92,11 +111,12 @@ const server = createServer((request, response) => {
 });
 
 server.listen(port, () => {
-  sleepNotAllowed({
+  const monitor = sleepNotAllowed({
     url: "https://your-public-api.example.com/health",
     interval: 5 * 60 * 1000,
   });
 
+  server.on("close", () => monitor.stop());
   console.log(`API listening on port ${port}`);
 });
 ```
@@ -116,8 +136,13 @@ const options: SleepNotAllowedOptions = {
   interval: 60_000,
 };
 
-sleepNotAllowed(options);
+const monitor = sleepNotAllowed(options);
+monitor.stop();
 ```
+
+The package also exports the `SleepNotAllowedMonitor` type. The returned
+monitor exposes `start()`, `stop()`, `runNow()`, and the read-only `isRunning`
+property.
 
 ## 🌐 Languages and technologies
 
@@ -156,6 +181,13 @@ interface SleepNotAllowedOptions {
   timeout?: number;
   retries?: number;
 }
+
+interface SleepNotAllowedMonitor {
+  readonly isRunning: boolean;
+  start(): void;
+  stop(): void;
+  runNow(): Promise<void>;
+}
 ```
 
 | Option     | Type     | Required | Default | Description                                 |
@@ -165,7 +197,14 @@ interface SleepNotAllowedOptions {
 | `timeout`  | `number` | No       | `10000` | Maximum request time, in milliseconds.      |
 | `retries`  | `number` | No       | `0`     | Additional attempts after a failed request. |
 
-The function returns the `setInterval` timer. Pass it to `clearInterval` to stop future scheduled requests. A failed check does not stop the scheduler.
+The function returns a `SleepNotAllowedMonitor`. Use `stop()` to stop future
+checks and abort any active request. Calling `start()` restarts the monitor.
+`runNow()` runs a check immediately and rejects if the check fails after all
+configured retries. The interval is measured from the end of one check to the
+start of the next, preventing overlapping requests.
+
+This is a breaking API change from v1: the return value is no longer a timer.
+Replace `clearInterval(timer)` with `monitor.stop()`.
 
 ## Development
 
@@ -176,6 +215,27 @@ npm install
 npm run build
 npm test
 ```
+
+### Git hooks
+
+Husky installs the project Git hooks when dependencies are installed. Commits
+are allowed only on Gitflow branches named `feature/*`, `bugfix/*`,
+`release/*`, or `hotfix/*`; direct commits and pushes from `main` or `dev` are
+blocked.
+
+Commit messages must use Conventional Commits. Accepted types are `feat`,
+`fix`, `docs`, `test`, `refactor`, `perf`, `style`, `chore`, `build`, `ci`,
+and `revert`; an optional scope is supported. For example:
+
+```text
+feat(scheduler): prevent overlapping checks
+fix: validate timeout values
+docs: explain v2 monitor lifecycle
+```
+
+Before a push, Husky runs `npm run format` followed by
+`npm run format:check`. If formatting changes tracked files, review and commit
+those changes before trying to push again.
 
 ## Contributors
 
