@@ -148,6 +148,17 @@ property.
 
 The technologies below are examples of languages and runtimes that can be used to build the **target API**. They are not languages supported by or required for the package. `sleep-not-allowed` is installed and executed with Node.js, while the API it calls can use any stack with an HTTP endpoint.
 
+**Explore our integration guides.**
+
+- [Python](docs/integrations/python.md) — FastAPI, Flask, Django
+- [PHP](docs/integrations/php.md) — Laravel, Symfony
+- [Java](docs/integrations/java.md) — Spring Boot
+- [C# / .NET](docs/integrations/dotnet.md) — ASP.NET Core
+- [Go](docs/integrations/go.md) — Gin, Echo, net/http
+- [Ruby](docs/integrations/ruby.md) — Ruby on Rails, Sinatra
+
+See the [multi-language integration index](docs/integrations/README.md) for architecture and setup guidance.
+
 <p>
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000000" alt="JavaScript" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=ffffff" alt="TypeScript" />
